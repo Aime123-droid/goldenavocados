@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Menu, X, Leaf } from 'lucide-react'
@@ -7,8 +8,12 @@ import { useLanguage } from '../context/LanguageContext'
 function Header() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+
   const location = useLocation()
   const { t } = useLanguage()
+
+  // Correct logo path for GitHub Pages
+  const logoPath = `${import.meta.env.BASE_URL}logo-icon.svg`
 
   const navLinks = [
     { name: t('home'), path: '/' },
@@ -23,13 +28,31 @@ function Header() {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20)
     }
+
+    handleScroll()
+
     window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+    }
   }, [])
 
   useEffect(() => {
     setIsMobileMenuOpen(false)
-  }, [location])
+  }, [location.pathname])
+
+  const linkClasses = (path) => {
+    const active = location.pathname === path
+
+    return `px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
+      active
+        ? 'bg-green-600 text-white'
+        : isScrolled
+          ? 'text-green-800 hover:bg-green-50'
+          : 'text-white hover:bg-white/10'
+    }`
+  }
 
   return (
     <header
@@ -41,22 +64,36 @@ function Header() {
     >
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between">
+
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 group">
-            <img 
-              src="/logo-icon.svg" 
-              alt="Golden Grove Avocado Farm" 
+          <Link
+            to="/"
+            className="flex items-center gap-2 group"
+            aria-label="Golden Grove home"
+          >
+            <img
+              src={logoPath}
+              alt="Golden Grove Avocado Farm"
               className="w-12 h-12 object-contain"
+              onError={(event) => {
+                event.currentTarget.style.display = 'none'
+              }}
             />
+
             <div className="flex flex-col">
-              <span className={`font-bold text-lg leading-tight transition-colors ${
-                isScrolled ? 'text-green-800' : 'text-white'
-              }`}>
+              <span
+                className={`font-bold text-lg leading-tight transition-colors ${
+                  isScrolled ? 'text-green-800' : 'text-white'
+                }`}
+              >
                 Golden Grove
               </span>
-              <span className={`text-xs transition-colors ${
-                isScrolled ? 'text-green-600' : 'text-green-100'
-              }`}>
+
+              <span
+                className={`text-xs transition-colors ${
+                  isScrolled ? 'text-green-600' : 'text-green-100'
+                }`}
+              >
                 Avocado Farm
               </span>
             </div>
@@ -68,13 +105,7 @@ function Header() {
               <Link
                 key={link.path}
                 to={link.path}
-                className={`px-4 py-2 rounded-lg font-medium transition-all ${
-                  location.pathname === link.path
-                    ? 'bg-green-600 text-white'
-                    : isScrolled
-                    ? 'text-green-800 hover:bg-green-50'
-                    : 'text-white hover:bg-white/10'
-                }`}
+                className={linkClasses(link.path)}
               >
                 {link.name}
               </Link>
@@ -88,12 +119,25 @@ function Header() {
 
           {/* Mobile Menu Button */}
           <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className={`lg:hidden p-2 rounded-lg ${
-              isScrolled ? 'text-green-800' : 'text-white'
+            type="button"
+            onClick={() =>
+              setIsMobileMenuOpen((previous) => !previous)
+            }
+            className={`lg:hidden p-2 rounded-lg transition-colors ${
+              isScrolled
+                ? 'text-green-800 hover:bg-green-50'
+                : 'text-white hover:bg-white/10'
             }`}
+            aria-label={
+              isMobileMenuOpen ? 'Close menu' : 'Open menu'
+            }
+            aria-expanded={isMobileMenuOpen}
           >
-            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            {isMobileMenuOpen ? (
+              <X size={24} />
+            ) : (
+              <Menu size={24} />
+            )}
           </button>
         </div>
 
@@ -115,6 +159,10 @@ function Header() {
                 </Link>
               ))}
             </nav>
+
+            <div className="mt-4">
+              <LanguageSwitcher />
+            </div>
           </div>
         )}
       </div>
