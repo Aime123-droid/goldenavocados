@@ -81,3 +81,190 @@ body {
 .btn-secondary {
   @apply bg-white text-green-700 px-6 py-3 rounded-lg font-semibold border-2 border-green-600 transition-all duration-300 hover:bg-green-50;
 }
+
+
+/* ================================
+   GOLDEN GROVE AUTHENTICATION
+================================ */
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 16px;
+  background: linear-gradient(135deg, #f3f7ed, #e5edda);
+  font-family: inherit;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 40px;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 15px 45px rgba(35, 65, 25, 0.12);
+}
+
+.auth-brand {
+  display: block;
+  margin-bottom: 30px;
+  color: #285c2d;
+  font-size: 23px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.auth-brand span {
+  color: #9aaf43;
+}
+
+.auth-card h1 {
+  margin-bottom: 10px;
+  color: #263c25;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.auth-card > p {
+  color: #777;
+  margin-bottom: 25px;
+}
+
+.auth-card form {
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-card form > label {
+  margin: 15px 0 8px;
+  color: #344b31;
+  font-weight: 600;
+}
+
+.auth-card input:not([type="checkbox"]) {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #dce5d5;
+  border-radius: 9px;
+  outline: none;
+  font-size: 15px;
+}
+
+.auth-card input:focus {
+  border-color: #4b853d;
+  box-shadow: 0 0 0 3px rgba(75, 133, 61, 0.1);
+}
+
+.auth-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #555;
+  margin: 15px 0;
+}
+
+.auth-card button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 20px;
+  background: #326b35;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.auth-card button:hover {
+  background: #244f28;
+}
+
+.auth-card button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.auth-error,
+.auth-success {
+  padding: 12px;
+  border-radius: 8px;
+  margin: 15px 0;
+  font-size: 14px;
+}
+
+.auth-error {
+  background: #fff0f0;
+  color: #b42318;
+}
+
+.auth-success {
+  background: #edf8ed;
+  color: #27632b;
+}
+
+.auth-forgot {
+  text-align: right;
+  margin-top: 12px;
+}
+
+.auth-card a {
+  color: #39743b;
+  font-weight: 600;
+}
+
+.auth-footer {
+  text-align: center;
+  margin-top: 25px;
+}
+
+.auth-loading {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  color: #326b35;
+  font-weight: 600;
+}
+
+.dashboard-page {
+  min-height: 100vh;
+  padding: 50px 20px;
+  background: #f3f7ed;
+}
+
+.dashboard-card {
+  max-width: 750px;
+  margin: auto;
+  padding: 35px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 10px 35px rgba(35, 65, 25, 0.1);
+}
+
+.user-profile {
+  margin-top: 25px;
+  padding: 20px;
+  background: #f4f8ef;
+  border-radius: 10px;
+}
+
+.dashboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  align-items: center;
+  margin-top: 25px;
+}
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 25px 20px;
+  }
+
+  .auth-card h1 {
+    font-size: 25px;
+  }
+}
+
