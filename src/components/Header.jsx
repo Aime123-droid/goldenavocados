@@ -1,18 +1,24 @@
 
 import { useState, useEffect } from 'react'
-import { Link, useLocation } from 'react-router-dom'
-import { Menu, X } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Menu, X, UserRound, LogOut } from 'lucide-react'
 import LanguageSwitcher from './LanguageSwitcher'
 import { useLanguage } from '../context/LanguageContext'
+import { useAuth } from '../context/AuthContext'
 
 function Header() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   const location = useLocation()
+  const navigate = useNavigate()
   const { t } = useLanguage()
+  const { user, loading, logout } = useAuth()
 
   const logoPath = `${import.meta.env.BASE_URL}logo-icon.svg`
+
+  const userName =
+    user?.user_metadata?.full_name || 'My Account'
 
   const navLinks = [
     { name: t('home'), path: '/' },
@@ -37,6 +43,18 @@ function Header() {
   useEffect(() => {
     setIsMobileMenuOpen(false)
   }, [location.pathname])
+
+  async function handleLogout() {
+    const { error } = await logout()
+
+    if (error) {
+      alert(error.message)
+      return
+    }
+
+    setIsMobileMenuOpen(false)
+    navigate('/')
+  }
 
   const linkClasses = (path) => {
     const active = location.pathname === path
@@ -97,38 +115,65 @@ function Header() {
             ))}
           </nav>
 
-          {/* Desktop Actions */}
+          {/* Desktop Account Actions */}
           <div className="hidden lg:flex items-center gap-3">
             <LanguageSwitcher />
 
-            <Link
-              to="/login"
-              className={`px-4 py-2 rounded-lg font-semibold border transition-all ${
-                isScrolled
-                  ? 'border-green-700 text-green-700 hover:bg-green-50'
-                  : 'border-white text-white hover:bg-white/10'
-              }`}
-            >
-              Login
-            </Link>
+            {!loading && (
+              user ? (
+                <>
+                  <Link
+                    to="/dashboard"
+                    className={`flex items-center gap-2 rounded-lg px-4 py-2 font-semibold ${
+                      isScrolled
+                        ? 'bg-green-50 text-green-800'
+                        : 'bg-white/10 text-white'
+                    }`}
+                  >
+                    <UserRound size={18} />
+                    {userName}
+                  </Link>
 
-            <Link
-              to="/register"
-              className="px-4 py-2 rounded-lg bg-green-600 text-white font-semibold hover:bg-green-700 transition-all shadow-md"
-            >
-              Register
-            </Link>
+                  <button
+                    onClick={handleLogout}
+                    className="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700"
+                  >
+                    <LogOut size={17} />
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    className={`rounded-lg border px-4 py-2 font-semibold ${
+                      isScrolled
+                        ? 'border-green-700 text-green-700'
+                        : 'border-white text-white'
+                    }`}
+                  >
+                    Login
+                  </Link>
+
+                  <Link
+                    to="/register"
+                    className="rounded-lg bg-green-600 px-4 py-2 font-semibold text-white hover:bg-green-700"
+                  >
+                    Register
+                  </Link>
+                </>
+              )
+            )}
           </div>
 
           {/* Mobile Menu Button */}
           <button
             type="button"
-            onClick={() => setIsMobileMenuOpen((previous) => !previous)}
-            className={`lg:hidden p-2 rounded-lg ${
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className={`lg:hidden rounded-lg p-2 ${
               isScrolled ? 'text-green-800' : 'text-white'
             }`}
-            aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={isMobileMenuOpen}
+            aria-label="Toggle menu"
           >
             {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
@@ -136,16 +181,16 @@ function Header() {
 
         {/* Mobile Navigation */}
         {isMobileMenuOpen && (
-          <div className="lg:hidden mt-4 pb-4">
+          <div className="lg:hidden mt-4 rounded-xl bg-white p-4 shadow-xl">
             <nav className="flex flex-col gap-2">
               {navLinks.map((link) => (
                 <Link
                   key={link.path}
                   to={link.path}
-                  className={`px-4 py-3 rounded-lg font-medium ${
+                  className={`rounded-lg px-4 py-3 font-medium ${
                     location.pathname === link.path
                       ? 'bg-green-600 text-white'
-                      : 'bg-green-50 text-green-800 hover:bg-green-100'
+                      : 'bg-green-50 text-green-800'
                   }`}
                 >
                   {link.name}
@@ -157,22 +202,45 @@ function Header() {
               <LanguageSwitcher />
             </div>
 
-            {/* Mobile Authentication Buttons */}
-            <div className="flex gap-3 mt-4">
-              <Link
-                to="/login"
-                className="flex-1 text-center px-4 py-3 rounded-lg border border-green-700 text-green-700 font-semibold"
-              >
-                Login
-              </Link>
+            {!loading && (
+              <div className="mt-4 flex flex-col gap-3">
+                {user ? (
+                  <>
+                    <Link
+                      to="/dashboard"
+                      className="flex items-center justify-center gap-2 rounded-lg bg-green-100 px-4 py-3 font-semibold text-green-800"
+                    >
+                      <UserRound size={18} />
+                      {userName} - My Account
+                    </Link>
 
-              <Link
-                to="/register"
-                className="flex-1 text-center px-4 py-3 rounded-lg bg-green-600 text-white font-semibold hover:bg-green-700"
-              >
-                Register
-              </Link>
-            </div>
+                    <button
+                      onClick={handleLogout}
+                      className="flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-3 font-semibold text-white"
+                    >
+                      <LogOut size={18} />
+                      Logout
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      to="/login"
+                      className="rounded-lg border border-green-700 px-4 py-3 text-center font-semibold text-green-700"
+                    >
+                      Login
+                    </Link>
+
+                    <Link
+                      to="/register"
+                      className="rounded-lg bg-green-600 px-4 py-3 text-center font-semibold text-white"
+                    >
+                      Register
+                    </Link>
+                  </>
+                )}
+              </div>
+            )}
           </div>
         )}
       </div>
