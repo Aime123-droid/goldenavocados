@@ -1,5 +1,11 @@
 
-import { createContext, useContext, useEffect, useState } from 'react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState
+} from 'react'
+
 import { supabase } from '../lib/supabase'
 
 const AuthContext = createContext(null)
@@ -12,11 +18,19 @@ export function AuthProvider({ children }) {
     let mounted = true
 
     async function loadUser() {
-      const { data } = await supabase.auth.getSession()
+      try {
+        const { data, error } = await supabase.auth.getSession()
 
-      if (mounted) {
-        setUser(data.session?.user ?? null)
-        setLoading(false)
+        if (error) throw error
+
+        if (mounted) {
+          setUser(data.session?.user ?? null)
+        }
+      } catch (error) {
+        console.error('Session error:', error)
+        if (mounted) setUser(null)
+      } finally {
+        if (mounted) setLoading(false)
       }
     }
 
@@ -25,8 +39,10 @@ export function AuthProvider({ children }) {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null)
-      setLoading(false)
+      if (mounted) {
+        setUser(session?.user ?? null)
+        setLoading(false)
+      }
     })
 
     return () => {
@@ -40,7 +56,9 @@ export function AuthProvider({ children }) {
       email,
       password,
       options: {
-        data: { full_name: name },
+        data: {
+          full_name: name,
+        },
       },
     })
   }
@@ -58,7 +76,13 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, register, login, logout }}
+      value={{
+        user,
+        loading,
+        register,
+        login,
+        logout,
+      }}
     >
       {children}
     </AuthContext.Provider>
